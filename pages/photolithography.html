@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCE — Photolithography Services (Mid-Fi Greyscale)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- TOKENS (mirrors .claude/skills/gce-design-system/assets/tokens.css) ---------- */
+:root{
+  --ink:#0B0C0E; --ink-2:#141517; --gray-900:#2B2C2E; --gray-700:#4C4E50;
+  --gray-500:#7C7E80; --gray-400:#A2A3A5; --line:#D8D8D6; --line-soft:#E7E7E5;
+  --panel:#F1F1F0; --panel-2:#F7F7F6; --paper:#FBFBFA; --white:#FFFFFF;
+  --on-dark:#F4F4F3; --on-dark-muted:#9A9C9E; --line-dark:#2E3033;
+  --font-display:"Neue Plak","Neue Haas Grotesk Display","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --maxw:1200px; --gutter:clamp(20px,5vw,64px); --section-y:clamp(56px,8vw,104px);
+  --radius:2px; --radius-pill:999px; --track-eyebrow:.14em;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+     font-size:.95rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:300;letter-spacing:-.02em;text-wrap:balance;margin:0}
+strong,.em{font-weight:700}
+
+/* ---------- Primitives ---------- */
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.section{padding-block:var(--section-y)}
+.eyebrow{font-size:.72rem;letter-spacing:var(--track-eyebrow);text-transform:uppercase;
+         color:var(--gray-500);font-weight:600;display:inline-flex;gap:.5em;align-items:center;margin:0 0 22px}
+.eyebrow::before{content:"+";color:var(--gray-400);font-weight:500}
+.display{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.05}
+.h2{font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.1}
+.lead{font-size:clamp(1rem,1.4vw,1.15rem);color:var(--gray-700);line-height:1.55;max-width:70ch}
+.muted{color:var(--gray-500)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+
+.btn{display:inline-flex;align-items:center;gap:.5em;font-size:.8rem;font-weight:600;
+     letter-spacing:.06em;text-transform:uppercase;padding:13px 22px;border:1px solid var(--ink);
+     border-radius:var(--radius);background:var(--ink);color:var(--white);cursor:pointer;transition:.15s}
+.btn:hover{background:var(--gray-900)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--ghost:hover{background:var(--ink);color:var(--white)}
+.btn--on-dark{background:var(--white);color:var(--ink);border-color:var(--white)}
+.btn--on-dark:hover{background:var(--on-dark)}
+.btn--on-dark.btn--ghost{background:transparent;color:var(--on-dark);border-color:var(--line-dark)}
+.btn--on-dark.btn--ghost:hover{background:var(--white);color:var(--ink)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.textlink{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--gray-700)}
+.textlink:hover{color:var(--ink)}
+.textlink::after{content:" →"}
+
+.ph{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    background-image:repeating-linear-gradient(-45deg,transparent 0 9px,rgba(0,0,0,.02) 9px 10px)}
+.ph::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:26px;
+    background:no-repeat center/contain
+    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 18" fill="none" stroke="%23A2A3A5" stroke-width="1.4"><rect x="1" y="1" width="22" height="16" rx="1"/><circle cx="7" cy="6" r="2"/><path d="M2 15l6-6 4 4 3-3 7 7"/></svg>')}
+.ph--dark{background:var(--gray-900);border-color:var(--line-dark);
+    background-image:repeating-linear-gradient(-45deg,transparent 0 9px,rgba(255,255,255,.03) 9px 10px)}
+
+/* ---------- Header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(251,251,250,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdr__in{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:700;letter-spacing:.02em}
+.logo .mark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.nav{display:flex;gap:24px;margin-left:8px;font-size:.82rem;color:var(--gray-700)}
+.nav a:hover,.nav a.on{color:var(--ink)}
+.nav a.on{font-weight:600}
+.hdr__cta{margin-left:auto;display:flex;gap:10px}
+.hdr .btn{padding:9px 16px;font-size:.72rem}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;color:var(--on-dark);background:var(--ink-2);overflow:hidden}
+.hero .ph{position:absolute;inset:0;border:0;border-radius:0}
+.hero__scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.94) 0 46%,rgba(11,12,14,.6) 100%)}
+.hero__in{position:relative;padding-block:clamp(64px,10vw,120px)}
+.hero h1{color:var(--on-dark);max-width:20ch}
+.hero .lead{color:var(--on-dark-muted);margin:22px 0 26px;max-width:64ch}
+.spanline{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:.74rem;letter-spacing:.03em;
+          text-transform:uppercase;color:var(--on-dark-muted);max-width:70ch;
+          padding-top:22px;border-top:1px solid var(--line-dark);margin-bottom:28px}
+.spanline span{white-space:nowrap}
+.spanline span:not(:last-child)::after{content:"·";margin-left:14px;color:var(--gray-700)}
+.microcopy{font-size:.8rem;color:var(--on-dark-muted);margin-top:14px}
+
+/* ---------- Section header block ---------- */
+.shead{max-width:72ch;margin-bottom:36px}
+.shead .lead{margin-top:16px}
+
+/* ---------- Card grids ---------- */
+.grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.grid--4{grid-template-columns:repeat(4,1fr)}
+.grid--3{grid-template-columns:repeat(3,1fr)}
+.grid--2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--paper);padding:26px;display:flex;flex-direction:column;gap:11px;min-height:180px}
+.card .idx{font-size:.72rem;color:var(--gray-400);font-weight:600;letter-spacing:.1em}
+.card h3{font-size:1.08rem;font-weight:500;letter-spacing:-.01em}
+.card p{margin:0;font-size:.86rem;color:var(--gray-500);line-height:1.5}
+.card .more{margin-top:auto;font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
+.card .more::after{content:" →"}
+.card:hover{background:var(--panel-2)}
+.card--cta{background:var(--ink);color:var(--on-dark);justify-content:center;gap:14px}
+.card--cta:hover{background:var(--gray-900)}
+.card--cta h3{color:var(--on-dark)}
+.card--cta p{color:var(--on-dark-muted)}
+.card--cta .more{color:var(--on-dark)}
+
+/* ---------- Stepper (refurbishment process) ---------- */
+.steps{border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:96px 1fr;gap:28px;padding:30px 0;border-bottom:1px solid var(--line);align-items:start}
+.step .no{font-family:var(--font-display);font-weight:300;font-size:2.6rem;line-height:.9;letter-spacing:-.03em;color:var(--ink)}
+.step .no small{display:block;font-family:var(--font-body);font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-400);margin-top:8px}
+.step h3{font-size:1.2rem;font-weight:500;margin-bottom:8px}
+.step p{margin:0;color:var(--gray-700);max-width:74ch}
+.closebar{margin-top:34px;padding:26px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--panel-2)}
+.closebar p{margin:0 0 18px;font-family:var(--font-display);font-weight:300;font-size:1.15rem;letter-spacing:-.01em;max-width:70ch}
+.closebar p strong{font-weight:700}
+
+/* ---------- Feature list (reconfiguration) ---------- */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.feature{background:var(--paper);padding:26px}
+.feature h3{font-size:1.02rem;font-weight:600;font-family:var(--font-body);letter-spacing:-.01em;margin-bottom:10px}
+.feature p{margin:0;font-size:.88rem;color:var(--gray-500);line-height:1.55}
+
+/* ---------- Service options ---------- */
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.opt{background:var(--paper);padding:24px;display:flex;flex-direction:column;gap:10px}
+.opt .tag{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-400)}
+.opt h3{font-size:1.05rem;font-weight:500}
+.opt p{margin:0;font-size:.84rem;color:var(--gray-500);line-height:1.5}
+.relocate{margin-top:1px;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;
+          border:1px solid var(--line);border-top:0;border-radius:0 0 var(--radius) var(--radius);padding:28px;background:var(--panel-2)}
+.relocate .tag{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-500);white-space:nowrap;padding-top:4px}
+.relocate p{margin:0;color:var(--gray-700);max-width:78ch}
+
+/* ---------- Advisory tracks ---------- */
+.tracks{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.track{background:var(--paper);padding:30px}
+.track .tag{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-400);margin-bottom:12px}
+.track h3{font-size:1.2rem;font-weight:500;margin-bottom:8px}
+.track .q{font-size:.9rem;color:var(--gray-700);margin:0 0 16px;line-height:1.5}
+.ticks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.ticks li{position:relative;padding-left:20px;font-size:.85rem;color:var(--gray-500);line-height:1.45}
+.ticks li::before{content:"—";position:absolute;left:0;color:var(--gray-400)}
+
+/* ---------- Lifecycle trio ---------- */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.trio .cell{background:var(--paper);padding:28px;display:flex;flex-direction:column;gap:12px}
+.trio h3{font-size:1.1rem;font-weight:500}
+.trio p{margin:0;font-size:.87rem;color:var(--gray-500);line-height:1.55;flex:1}
+.trio .btn{align-self:flex-start;margin-top:6px}
+
+/* ---------- Proof ---------- */
+.proofbar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:36px}
+.proofbar .p{background:var(--paper);padding:22px 20px}
+.proofbar .n{font-family:var(--font-display);font-weight:300;font-size:1.9rem;line-height:1;letter-spacing:-.03em}
+.proofbar .l{font-size:.76rem;color:var(--gray-500);margin-top:8px;line-height:1.4}
+.casestudy{border:1px dashed var(--gray-400);border-radius:var(--radius);padding:clamp(24px,3vw,36px);background:var(--panel-2)}
+.casestudy .flag{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray-500);margin-bottom:16px;display:flex;gap:8px;align-items:center}
+.casestudy .flag::before{content:"◇"}
+.casestudy dl{margin:0;display:grid;gap:16px}
+.casestudy dt{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gray-400);margin-bottom:5px}
+.casestudy dd{margin:0;color:var(--gray-700);font-size:.92rem;line-height:1.55}
+.casestudy dd .var{color:var(--gray-500);font-style:italic}
+.casestudy .by{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:.82rem;color:var(--gray-500)}
+
+/* ---------- Final CTA band ---------- */
+.band{background:var(--ink);color:var(--on-dark)}
+.band .eyebrow{color:var(--on-dark-muted)}
+.band .eyebrow::before{color:var(--gray-500)}
+.band h2{color:var(--on-dark)}
+.band .lead{color:var(--on-dark-muted);margin-bottom:28px}
+
+/* ---------- Footer ---------- */
+.ft{background:var(--ink);color:var(--on-dark-muted);padding-block:56px 32px;border-top:1px solid var(--line-dark)}
+.ft__grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+.ft h4{font-family:var(--font-body);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--on-dark);margin:0 0 16px;font-weight:600}
+.ft ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:.84rem}
+.ft a:hover{color:var(--on-dark)}
+.ft .logo{color:var(--on-dark);margin-bottom:14px}
+.ft .logo .mark{border-color:var(--on-dark)}
+.ft__bottom{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:22px;border-top:1px solid var(--line-dark);font-size:.78rem}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  .nav{display:none}
+  .grid--4,.opts,.proofbar{grid-template-columns:repeat(2,1fr)}
+  .grid--3,.grid--2,.features,.tracks,.trio{grid-template-columns:1fr}
+  .relocate{grid-template-columns:1fr}
+  .ft__grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .grid--4,.opts,.proofbar{grid-template-columns:1fr}
+  .step{grid-template-columns:1fr;gap:10px}
+  .ft__grid{grid-template-columns:1fr}
+  .hdr__cta .btn:first-child{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="#"><span class="mark">G</span> GCE</a>
+    <nav class="nav">
+      <a href="#" class="on">Services</a><a href="#">Equipment</a><a href="#">Markets</a>
+      <a href="#">Support</a><a href="#">About</a>
+    </nav>
+    <div class="hdr__cta">
+      <a class="btn btn--ghost" href="#">Request a Quote</a>
+      <a class="btn" href="#">Schedule a Demo</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="ph"></div><div class="hero__scrim"></div>
+  <div class="wrap hero__in">
+    <p class="eyebrow" style="color:var(--on-dark-muted)">Services</p>
+    <h1 class="display">Everything that happens between buying the equipment and running it.</h1>
+    <p class="lead">A broker moves boxes. We do the work in between — diagnosing, refurbishing, reconfiguring, installing, and supporting the tool for the rest of its life. The value was never in moving the box. It's in the engineering — and that's been our work for 25 years.</p>
+    <div class="spanline">
+      <span>Refurbishment</span><span>Reconfiguration &amp; Custom Builds</span><span>Installation &amp; Commissioning</span>
+      <span>Training</span><span>On-Site Technical Service</span><span>Consulting &amp; Advisory</span><span>Equipment Sourcing</span>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn--on-dark" href="#">Talk to Our Service Team</a>
+      <a class="btn btn--on-dark btn--ghost" href="#">Request a Service Quote</a>
+    </div>
+    <p class="microcopy">Tell us the tool and the problem — an engineer gets back to you, not a sales rep.</p>
+  </div>
+</section>
+
+<!-- ============ THE SERVICES ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The Services</p>
+    <div class="shead">
+      <h2 class="h2">One team, <strong>the full life of the tool.</strong></h2>
+      <p class="lead">Most of what we do happens after the purchase order. Here's the whole span — from re-engineering a single tool to relocating an entire line.</p>
+    </div>
+    <div class="grid grid--4">
+      <div class="card"><div class="idx">01</div><h3>Refurbishment</h3><p>Component-level teardown, rebuild, and calibration. Tested on our own line to OEM spec before it ships, with warranty.</p><span class="more">See the process</span></div>
+      <div class="card"><div class="idx">02</div><h3>Reconfiguration &amp; Custom Builds</h3><p>Wafer-size adaptation, application-specific tuning, and compound-semi builds — re-engineered to your line.</p><span class="more">Discuss a build</span></div>
+      <div class="card"><div class="idx">03</div><h3>Installation &amp; Commissioning</h3><p>We bring the tool up on your floor and hand it over running to spec — not a crate left at the dock.</p><span class="more">Learn more</span></div>
+      <div class="card"><div class="idx">04</div><h3>Training</h3><p>User training, maintenance training, and application support, so your team runs the tool without us on the phone.</p><span class="more">Learn more</span></div>
+      <div class="card"><div class="idx">05</div><h3>On-Site Technical Service</h3><p>Preventive maintenance through emergency response, plus full on-site relocation.</p><span class="more">See service options</span></div>
+      <div class="card"><div class="idx">06</div><h3>Consulting &amp; Advisory</h3><p>Practical, equipment-grounded advice for new and growing fabs — what to buy, what to audit, what to build first.</p><span class="more">See the four tracks</span></div>
+      <div class="card"><div class="idx">07</div><h3>Equipment Sourcing</h3><p>Out of stock isn't the end of the conversation. We find it, vet it, and bring it to you.</p><span class="more">Learn more</span></div>
+      <a class="card card--cta" href="#"><h3>Not sure where to start?</h3><p>Tell us the tool and the problem — an engineer scopes it.</p><span class="more">Talk to our team</span></a>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ REFURBISHMENT PROCESS ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Refurbishment Process</p>
+    <div class="shead">
+      <h2 class="h2">What <strong>"refurbished" actually means</strong> here.</h2>
+      <p class="lead">"Refurbished" gets used loosely in this market. For us it's a defined, repeatable process — five stages, every tool, no exceptions. A broker sells a tool as-is and wishes you luck. We take it down to its components and bring it back to OEM performance.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="no">01<small>Diagnostic</small></div><div><h3>Diagnostic &amp; inspection</h3><p>Every tool comes in for a full incoming assessment. We document condition, configuration, and what's missing or worn, and we map exactly what it needs to perform to OEM spec. Nothing gets touched until we know the real state of the machine.</p></div></div>
+      <div class="step"><div class="no">02<small>Rebuild</small></div><div><h3>Component-level refurbishment</h3><p>This is where the engineering happens. We work down to the component, not the panel. Worn and end-of-life parts are replaced from our spare-parts inventory, and subsystems are re-engineered where they need it. The work is informed by 25 years on the same platforms — Canon FPA-3000 wafer steppers and KLA CD-SEMs — not guesswork.</p></div></div>
+      <div class="step"><div class="no">03<small>Calibrate</small></div><div><h3>Calibration</h3><p>The tool is calibrated back to OEM specification. Optics, stage, alignment, and the subsystems that decide whether the machine performs — set, checked, and documented. "Performance per OEM specs, guaranteed" isn't a slogan. It's the number we calibrate to.</p></div></div>
+      <div class="step"><div class="no">04<small>QA</small></div><div><h3>QA on our own line</h3><p>Every system is run as a working tool and verified against spec before it leaves the building. Refurbished parts get the same treatment: prior to shipment, each part is tested on the platform it belongs to — our FPA-3000 steppers or our CD-SEM systems. If it doesn't pass on our floor, it doesn't ship.</p></div></div>
+      <div class="step"><div class="no">05<small>Warranty</small></div><div><h3>Warranty &amp; lifecycle support</h3><p>The tool ships with warranty — equal or longer than the OEM offers — and we stay on it. Parts, service, and the engineers who refurbished it, for the life of the machine.</p></div></div>
+    </div>
+    <div class="closebar">
+      <p>Same quality and performance as the OEM. Equal or faster delivery. Equal or longer warranty. <strong>At 25–50% of OEM cost.</strong> The savings come from the work above — not from skipping it.</p>
+      <div class="cta-row">
+        <a class="btn" href="#">Request a Refurbishment Quote</a>
+        <a class="textlink" href="#">Browse the equipment catalog</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ RECONFIGURATION & CUSTOM BUILDS ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Reconfiguration &amp; Custom Builds</p>
+    <div class="shead">
+      <h2 class="h2">Every job has configuration work. <strong>That's the part a broker can't do.</strong></h2>
+      <p class="lead">Two fabs rarely need the exact same tool. The wafer size is different, the application is different, the material is different. A broker sells you what's on the shelf. We re-engineer the tool to what you actually run.</p>
+    </div>
+    <div class="features">
+      <div class="feature"><h3>Wafer-size adaptation (3″–8″)</h3><p>A platform built for one diameter runs your line — the mechanical, optical, and handling changes done in-house.</p></div>
+      <div class="feature"><h3>Application-specific tuning</h3><p>We start from the application and work back to the configuration, not the other way around.</p></div>
+      <div class="feature"><h3>Compound-semiconductor builds</h3><p>Configure tools for SiC, GaN, sapphire, GaAs, InP, and quartz — the smaller, faster-moving fabs the OEMs underserve, and the platforms we've specialized in since 2015.</p></div>
+    </div>
+    <div class="closebar">
+      <p>We deliberately take on the complex, capital-intensive tools — the ones with a real expertise barrier — because that's where the engineering matters. <strong>Tell us the application and the spec, and we'll tell you honestly whether we can build it.</strong></p>
+      <div class="cta-row">
+        <a class="btn" href="#">Discuss a Custom Build</a>
+        <a class="textlink" href="#">Compound Semiconductor capabilities</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ ON-SITE TECHNICAL SERVICE ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">On-Site Technical Service</p>
+    <div class="shead">
+      <h2 class="h2">Support for the equipment we know — <strong>on your floor, anywhere in the world.</strong></h2>
+      <p class="lead">Buying the tool is the start of the relationship, not the end of it. Our field engineers service the platforms we know down to the component, on-site, across 30+ countries — and they're trusted to make the call right there on the floor, not route it back through a ticket queue. To be clear about scope: we service the equipment. We don't run your process or your measurements. We keep the tools that do, running like new.</p>
+    </div>
+    <div class="opts">
+      <div class="opt"><span class="tag">Anchor</span><h3>Preventive Maintenance</h3><p>Scheduled, planned service that keeps the tool stable and heads off the failures that stop a line. The realistic anchor for most fabs — predictable, budgetable, and where most of our service relationships start.</p></div>
+      <div class="opt"><span class="tag">Standard</span><h3>Standard</h3><p>Routine support and repair on a defined response basis for the equipment we support. The day-to-day backbone for a tool in production.</p></div>
+      <div class="opt"><span class="tag">Premium</span><h3>Premium</h3><p>Higher-priority response and deeper coverage for tools where downtime is expensive and waiting isn't an option.</p></div>
+      <div class="opt"><span class="tag">Emergency</span><h3>Emergency Response</h3><p>When a critical tool goes down, we travel. We'll be straight with you about timing rather than promise a response hour we can't keep — and we'll tell you exactly what we can do, and when.</p></div>
+    </div>
+    <div class="relocate">
+      <span class="tag">On-Site Relocation</span>
+      <p>Moving a tool — or a whole line — is its own engineering project, and getting it wrong is expensive. We run the full sequence on the equipment we support: dismantle, calibrate, relocate, reinstall, and re-qualify the tool to spec at the new site before we hand it back. It's also how we close the loop on a catalog tool we don't hold in stock — we source the right machine, refurbish it, and stand it up where you need it.</p>
+    </div>
+    <div class="cta-row" style="margin-top:26px">
+      <a class="btn" href="#">Request a Service Call</a>
+      <a class="textlink" href="#">Installation &amp; Commissioning</a>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ CONSULTING & ADVISORY ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Consulting &amp; Advisory</p>
+    <div class="shead">
+      <h2 class="h2">Practical advice from <strong>people who've actually run the tools.</strong></h2>
+      <p class="lead">We get these calls already — usually from companies building a fab or a line for the first time, and increasingly from India, where many teams are still building internal expertise. So we made it a proper service. This is practical, equipment-grounded advisory — not broad management consulting. We help new and growing manufacturers make smarter equipment decisions, avoid costly procurement mistakes, and build serviceable, mature-node capability that actually runs. It comes from 25 years of buying, refurbishing, installing, and supporting these tools — not from a slide deck. Find your situation below.</p>
+    </div>
+    <div class="tracks">
+      <div class="track">
+        <div class="tag">Track 1 — Fab &amp; Pilot Line Planning</div>
+        <h3>Planning a fab or pilot line?</h3>
+        <p class="q">Turn a market opportunity into a real equipment plan, and avoid the expensive early mistakes.</p>
+        <ul class="ticks">
+          <li>Fab and pilot-line roadmap development</li>
+          <li>Phased equipment investment planning</li>
+          <li>Capability-vs-budget tradeoff analysis</li>
+          <li>High-level facility and operations planning</li>
+          <li>Practical guidance on what to prioritize first</li>
+        </ul>
+      </div>
+      <div class="track">
+        <div class="tag">Track 2 — Equipment Strategy &amp; Procurement</div>
+        <h3>Buying equipment?</h3>
+        <p class="q">The right tools, configurations, and suppliers for your application — and an honest read on where to buy them.</p>
+        <ul class="ticks">
+          <li>Equipment selection based on application needs</li>
+          <li>New vs. refurbished vs. broker-sourced comparison</li>
+          <li>Vendor and supplier evaluation</li>
+          <li>Configuration and specification guidance</li>
+          <li>Total cost of ownership and lifecycle-risk analysis</li>
+        </ul>
+      </div>
+      <div class="track">
+        <div class="tag">Track 3 — Equipment Audit &amp; Technical Due Diligence</div>
+        <h3>Auditing tools you own or plan to buy?</h3>
+        <p class="q">A straight technical read on condition, configuration, and what it'll really take to run.</p>
+        <ul class="ticks">
+          <li>Pre-purchase equipment inspections and reviews</li>
+          <li>Existing toolset audits</li>
+          <li>Tool condition and configuration assessment</li>
+          <li>Refurbishment, upgrade, or replacement recommendations</li>
+          <li>Bottleneck and performance-gap identification</li>
+        </ul>
+      </div>
+      <div class="track">
+        <div class="tag">Track 4 — Application → Equipment Advisory</div>
+        <h3>Matching an application to equipment?</h3>
+        <p class="q">We translate your target application into practical equipment and process requirements — before you commit capital.</p>
+        <ul class="ticks">
+          <li>Mapping application requirements to equipment needs</li>
+          <li>Wafer-size, material, and configuration guidance</li>
+          <li>Compatibility review for existing or planned tools</li>
+          <li>Feasibility input on custom reconfiguration or modification</li>
+          <li>Practical guidance on process limitations and tool constraints</li>
+        </ul>
+      </div>
+    </div>
+    <div class="closebar">
+      <p>No retainer, no slide decks for their own sake. <strong>Just straight equipment advice from people who refurbish, reconfigure, and support these tools every day.</strong></p>
+      <div class="cta-row"><a class="btn" href="#">Book an Advisory Call</a></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ TRAINING · INSTALLATION · SOURCING ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Training · Installation · Equipment Sourcing</p>
+    <div class="shead">
+      <h2 class="h2">The rest of the lifecycle, <strong>covered by the same team.</strong></h2>
+    </div>
+    <div class="trio">
+      <div class="cell">
+        <h3>Training</h3>
+        <p>We train your people on the tools we supply — user training, maintenance training, and application support. Your team should be able to run and care for the equipment without waiting on a call to us, and we make sure they can.</p>
+        <a class="btn btn--ghost" href="#">Request Support</a>
+      </div>
+      <div class="cell">
+        <h3>Installation &amp; Commissioning</h3>
+        <p>Our own field engineers install the tool, bring it up, and qualify it on-site — the same engineers who refurbished it and who'll support it later. No handoff to a third party who's never seen the equipment.</p>
+        <a class="btn btn--ghost" href="#">Request Support</a>
+      </div>
+      <div class="cell">
+        <h3>Equipment Sourcing</h3>
+        <p>Out of stock doesn't end the conversation. If we don't have the tool you need on hand, we source it from a global network built over 25 years, vet it against your spec, and bring it to you — with the option to relocate and install it the same way we would our own inventory. We'll be transparent about condition and risk, so you know exactly what you're buying.</p>
+        <div class="cta-row"><a class="btn btn--ghost" href="#">Request Support</a><a class="textlink" href="#">Browse the equipment catalog</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROOF ============ -->
+<section class="section" style="background:var(--panel-2);border-top:1px solid var(--line)">
+  <div class="wrap">
+    <p class="eyebrow">Proof</p>
+    <div class="shead"><h2 class="h2">Proof, <strong>not promises.</strong></h2></div>
+    <div class="proofbar">
+      <div class="p"><div class="n">25 yrs</div><div class="l">Independent and founder-led</div></div>
+      <div class="p"><div class="n">200+</div><div class="l">Customer sites</div></div>
+      <div class="p"><div class="n">30+</div><div class="l">Countries</div></div>
+      <div class="p"><div class="n">100%</div><div class="l">Tested on our own line before it ships</div></div>
+      <div class="p"><div class="n">25–50%</div><div class="l">Cost savings vs OEM</div></div>
+    </div>
+    <div class="casestudy">
+      <div class="flag">Placeholder — pending approved, anonymized customer story</div>
+      <dl>
+        <div><dt>The situation</dt><dd>A <span class="var">[foundry / IDM / compound-semi fab]</span> in <span class="var">[region]</span> was running a <span class="var">[tool type]</span> that was <span class="var">[down / off-spec / mis-configured for their wafer size]</span>. The OEM had moved on from the platform.</dd></div>
+        <div><dt>What we did</dt><dd>We <span class="var">[diagnosed it on-site / brought it into our NJ facility]</span>, refurbished <span class="var">[the affected subsystems]</span> to OEM spec, <span class="var">[reconfigured it for their wafer size]</span>, tested it on our line, and <span class="var">[installed and commissioned it / shipped it with warranty]</span>.</dd></div>
+        <div><dt>The outcome</dt><dd>Back in production at <span class="var">[target]</span>, at <span class="var">[a fraction of new-tool cost / inside their timeline]</span> — and we still support it.</dd></div>
+      </dl>
+      <div class="by">— <span class="var">[Role]</span>, <span class="var">[company type]</span>, anonymized at the customer's request.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA BAND ============ -->
+<section class="band">
+  <div class="wrap section">
+    <p class="eyebrow">Get in Touch</p>
+    <h2 class="h2" style="max-width:24ch">Tell us what you're running, <strong>or what you're planning.</strong></h2>
+    <p class="lead" style="margin-top:16px">Refurbishment, reconfiguration, an on-site service call, a relocation, or just a straight read on a piece of equipment — you'll talk to the engineers who do the work, not a sales desk. We'll be straight with you about what we can do, and when.</p>
+    <div class="cta-row">
+      <a class="btn btn--on-dark" href="#">Talk to Our Service Team</a>
+      <a class="btn btn--on-dark btn--ghost" href="#">Request a Service Quote</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft__grid">
+      <div>
+        <a class="logo" href="#"><span class="mark">G</span> GCE</a>
+        <p style="max-width:26ch;font-size:.84rem">Independent. Focused. Twenty-five years of specialist semiconductor refurbishment.</p>
+      </div>
+      <div><h4>Equipment</h4><ul><li><a href="#">Photolithography</a></li><li><a href="#">Metrology</a></li><li><a href="#">Wafer steppers</a></li><li><a href="#">Spare parts</a></li></ul></div>
+      <div><h4>Services</h4><ul><li><a href="#">Refurbishment</a></li><li><a href="#">Custom builds</a></li><li><a href="#">Install &amp; relocation</a></li><li><a href="#">Field service</a></li></ul></div>
+      <div><h4>Markets</h4><ul><li><a href="#">Automotive &amp; EV</a></li><li><a href="#">Data center</a></li><li><a href="#">Industrial &amp; IoT</a></li><li><a href="#">Aerospace &amp; defense</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Why GCE</a></li><li><a href="#">Global reach</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="ft__bottom"><span>© 2026 GCE Semiconductor. All rights reserved.</span><span>Privacy · Terms</span></div>
+  </div>
+</footer>
+
+</body>
+</html>
