@@ -1,0 +1,59 @@
+/* =========================================================================
+   GCE Design System — Grayscale Mid-Fi Tokens
+   Primary type: Neue Plak   |   Secondary type: Inter
+   Everything is greyscale. No hue except the whisper-cool neutral bias.
+   Style components THROUGH these tokens — never hard-code hex in components.
+   ========================================================================= */
+
+:root {
+  /* ---- Greyscale ramp (cool-neutral bias, not pure grey) ---- */
+  --ink:        #0B0C0E;   /* near-black — primary text, dark grounds       */
+  --ink-2:      #141517;   /* dark section background                       */
+  --gray-900:   #2B2C2E;
+  --gray-700:   #4C4E50;
+  --gray-500:   #7C7E80;   /* muted text / captions                        */
+  --gray-400:   #A2A3A5;
+  --line:       #D8D8D6;   /* hairline borders                             */
+  --line-soft:  #E7E7E5;
+  --panel:      #F1F1F0;   /* alt section fill / placeholder base           */
+  --panel-2:    #F7F7F6;
+  --paper:      #FBFBFA;   /* page ground                                  */
+  --white:      #FFFFFF;
+
+  /* ---- On-dark ---- */
+  --on-dark:        #F4F4F3;
+  --on-dark-muted:  #9A9C9E;
+  --line-dark:      #2E3033;
+
+  /* ---- Type ---- */
+  --font-display: "Neue Plak", "Neue Haas Grotesk Display", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+  /* Type scale (1.20 minor-third-ish, restrained for mid-fi) */
+  --fs-eyebrow: 0.72rem;
+  --fs-caption: 0.8rem;
+  --fs-body:    0.95rem;
+  --fs-lead:    1.15rem;
+  --fs-h3:      1.35rem;
+  --fs-h2:      2.4rem;
+  --fs-display: 3.4rem;
+  --fs-stat:    3.6rem;
+
+  /* Weights — display leans LIGHT, emphasis clauses go bold */
+  --w-light: 300;
+  --w-reg:   400;
+  --w-med:   500;
+  --w-semi:  600;
+  --w-bold:  700;
+
+  /* Tracking */
+  --track-eyebrow: 0.14em;
+  --track-tight:  -0.02em;
+
+  /* ---- Layout ---- */
+  --maxw: 1200px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --section-y: clamp(56px, 8vw, 104px);
+  --radius: 2px;         /* mid-fi = barely-there corners, NOT rounded-lg   */
+  --radius-pill: 999px;
+}

@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GCE — Home (Mid-Fi Greyscale)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- TOKENS (mirrors assets/tokens.css — inlined so the file opens standalone) ---------- */
+:root{
+  --ink:#0B0C0E; --ink-2:#141517; --gray-900:#2B2C2E; --gray-700:#4C4E50;
+  --gray-500:#7C7E80; --gray-400:#A2A3A5; --line:#D8D8D6; --line-soft:#E7E7E5;
+  --panel:#F1F1F0; --panel-2:#F7F7F6; --paper:#FBFBFA; --white:#FFFFFF;
+  --on-dark:#F4F4F3; --on-dark-muted:#9A9C9E; --line-dark:#2E3033;
+  --font-display:"Neue Plak","Neue Haas Grotesk Display","Helvetica Neue",Arial,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --maxw:1200px; --gutter:clamp(20px,5vw,64px); --section-y:clamp(56px,8vw,104px);
+  --radius:2px; --radius-pill:999px; --track-eyebrow:.14em;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-body);
+     font-size:.95rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--font-display);font-weight:300;letter-spacing:-.02em;
+         text-wrap:balance;margin:0}
+strong,.em{font-weight:700}
+
+/* ---------- Primitives ---------- */
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.section{padding-block:var(--section-y)}
+.eyebrow{font-size:.72rem;letter-spacing:var(--track-eyebrow);text-transform:uppercase;
+         color:var(--gray-500);font-weight:600;display:inline-flex;gap:.5em;align-items:center;margin:0 0 22px}
+.eyebrow::before{content:"+";color:var(--gray-400);font-weight:500}
+.display{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.05}
+.h2{font-size:clamp(1.7rem,3.4vw,2.4rem);line-height:1.08}
+.lead{font-size:clamp(1rem,1.4vw,1.15rem);color:var(--gray-700);line-height:1.55;max-width:56ch}
+.muted{color:var(--gray-500)}
+.rule{height:1px;background:var(--line);border:0;margin:0}
+
+/* Buttons — mid-fi = square, hairline, monochrome */
+.btn{display:inline-flex;align-items:center;gap:.5em;font-size:.8rem;font-weight:600;
+     letter-spacing:.06em;text-transform:uppercase;padding:13px 22px;border:1px solid var(--ink);
+     border-radius:var(--radius);background:var(--ink);color:var(--white);cursor:pointer;transition:.15s}
+.btn:hover{background:var(--gray-900)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--ghost:hover{background:var(--ink);color:var(--white)}
+.btn--on-dark{background:var(--white);color:var(--ink);border-color:var(--white)}
+.btn--on-dark.btn--ghost{background:transparent;color:var(--on-dark);border-color:var(--line-dark)}
+.btn--on-dark.btn--ghost:hover{background:var(--white);color:var(--ink)}
+
+/* Placeholder — the mid-fi "image goes here" box */
+.ph{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    background-image:repeating-linear-gradient(-45deg,transparent 0 9px,rgba(0,0,0,.02) 9px 10px)}
+.ph::after{content:"";position:absolute;inset:0;margin:auto;width:34px;height:26px;
+    background:no-repeat center/contain
+    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 18" fill="none" stroke="%23A2A3A5" stroke-width="1.4"><rect x="1" y="1" width="22" height="16" rx="1"/><circle cx="7" cy="6" r="2"/><path d="M2 15l6-6 4 4 3-3 7 7"/></svg>')}
+.ph--dark{background:var(--gray-900);border-color:var(--line-dark);
+    background-image:repeating-linear-gradient(-45deg,transparent 0 9px,rgba(255,255,255,.03) 9px 10px)}
+
+/* ---------- Header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(251,251,250,.9);backdrop-filter:blur(8px);
+     border-bottom:1px solid var(--line)}
+.hdr__in{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:700;
+      letter-spacing:.02em}
+.logo .mark{width:26px;height:26px;border:1.5px solid var(--ink);border-radius:50%;
+      display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.nav{display:flex;gap:24px;margin-left:8px;font-size:.82rem;color:var(--gray-700)}
+.nav a:hover{color:var(--ink)}
+.hdr__cta{margin-left:auto;display:flex;gap:10px}
+.hdr .btn{padding:9px 16px;font-size:.72rem}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;color:var(--on-dark);background:var(--ink-2);overflow:hidden}
+.hero .ph{position:absolute;inset:0;border:0;border-radius:0}
+.hero__scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,14,.92) 0 42%,rgba(11,12,14,.55) 100%)}
+.hero__in{position:relative;padding-block:clamp(72px,12vw,150px)}
+.hero h1{color:var(--on-dark);max-width:15ch}
+.hero .lead{color:var(--on-dark-muted);margin:22px 0 30px}
+
+/* ---------- Stats / trusted ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,auto) 1fr;gap:40px;align-items:end;margin-top:40px}
+.stat .n{font-family:var(--font-display);font-weight:300;font-size:clamp(2.4rem,5vw,3.6rem);
+         line-height:1;letter-spacing:-.03em}
+.stat .l{font-size:.78rem;color:var(--gray-500);margin-top:8px;text-transform:uppercase;letter-spacing:.08em}
+.stats .ph{min-height:150px}
+.logos{display:flex;flex-wrap:wrap;gap:36px;align-items:center;margin-top:44px;
+        padding-top:28px;border-top:1px solid var(--line);color:var(--gray-400);
+        font-family:var(--font-display);font-weight:500;letter-spacing:.02em}
+
+/* ---------- Card grids ---------- */
+.grid{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.grid--4{grid-template-columns:repeat(4,1fr)}
+.grid--3{grid-template-columns:repeat(3,1fr)}
+.grid--2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--paper);padding:28px;display:flex;flex-direction:column;gap:12px;min-height:190px}
+.card .idx{font-size:.72rem;color:var(--gray-400);font-weight:600;letter-spacing:.1em}
+.card h3{font-size:1.1rem;font-weight:500;letter-spacing:-.01em}
+.card p{margin:0;font-size:.86rem;color:var(--gray-500);line-height:1.5}
+.card .more{margin-top:auto;font-size:.74rem;font-weight:600;text-transform:uppercase;
+            letter-spacing:.08em;color:var(--ink)}
+.card .more::after{content:" →"}
+.card:hover{background:var(--panel-2)}
+
+/* Difference cards (with placeholder thumb) */
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+      border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:8px}
+.diff .card{gap:16px}
+.diff .thumb{height:120px}
+
+/* ---------- Dark demo band ---------- */
+.band{background:var(--ink);color:var(--on-dark)}
+.band .eyebrow{color:var(--on-dark-muted)}
+.band .eyebrow::before{color:var(--gray-500)}
+.band h2{color:var(--on-dark)}
+.band .lead{color:var(--on-dark-muted)}
+.band__grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.band .ph{min-height:230px}
+
+/* ---------- Comparison table ---------- */
+.cmp{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:12px}
+.cmp th,.cmp td{text-align:left;padding:15px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-family:var(--font-display);font-weight:500;font-size:.92rem;
+              border-bottom:1px solid var(--ink);background:var(--panel-2)}
+.cmp tbody tr:hover{background:var(--panel-2)}
+.cmp td:first-child{font-weight:600;width:26%}
+.cmp .hl{background:var(--panel);font-weight:600;color:var(--ink)}
+.cmp-scroll{overflow-x:auto}
+
+/* ---------- Case study ---------- */
+.quote{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(28px,4vw,48px);
+       background:var(--panel-2);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center}
+.quote blockquote{margin:0;font-family:var(--font-display);font-weight:300;
+       font-size:clamp(1.2rem,2.2vw,1.7rem);line-height:1.35;letter-spacing:-.01em}
+.quote .by{margin-top:20px;font-size:.82rem;color:var(--gray-500)}
+.quote .by b{color:var(--ink);font-weight:600}
+.quote .ph{width:190px;height:150px}
+
+/* ---------- Contact ---------- */
+.contact{display:grid;grid-template-columns:1fr 1.1fr;gap:56px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.field label{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--gray-500);font-weight:600}
+.field input,.field textarea,.field select{font-family:inherit;font-size:.9rem;padding:12px 14px;
+       border:1px solid var(--line);border-radius:var(--radius);background:var(--white);color:var(--ink)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ---------- Footer ---------- */
+.ft{background:var(--ink);color:var(--on-dark-muted);padding-block:56px 32px}
+.ft__grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+.ft h4{font-family:var(--font-body);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;
+       color:var(--on-dark);margin:0 0 16px;font-weight:600}
+.ft ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:.84rem}
+.ft a:hover{color:var(--on-dark)}
+.ft .logo{color:var(--on-dark);margin-bottom:14px}
+.ft .logo .mark{border-color:var(--on-dark)}
+.ft__bottom{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:22px;
+            border-top:1px solid var(--line-dark);font-size:.78rem}
+
+/* ---------- Responsive ---------- */
+@media(max-width:900px){
+  .nav{display:none}
+  .stats{grid-template-columns:repeat(3,1fr);gap:24px}.stats .ph{display:none}
+  .grid--4{grid-template-columns:repeat(2,1fr)}
+  .grid--3,.diff,.band__grid,.quote,.contact{grid-template-columns:1fr}
+  .quote .ph{width:100%}
+  .ft__grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .grid--4,.grid--2{grid-template-columns:1fr}
+  .row2{grid-template-columns:1fr}.ft__grid{grid-template-columns:1fr}
+  .hdr__cta .btn:first-child{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href="#"><span class="mark">G</span> GCE</a>
+    <nav class="nav">
+      <a href="#">Equipment</a><a href="#">Capabilities</a><a href="#">Markets</a>
+      <a href="#">Support</a><a href="#">About</a>
+    </nav>
+    <div class="hdr__cta">
+      <a class="btn btn--ghost" href="#">Request a Quote</a>
+      <a class="btn" href="#">Schedule a Demo</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="ph"></div><div class="hero__scrim"></div>
+  <div class="wrap hero__in">
+    <h1 class="display">Turnkey refurbished semiconductor equipment, supported for the life of the tool.</h1>
+    <p class="lead">GCE refurbishes, reconfigures and services Canon steppers and KLA CD-SEM systems — then keeps them running with lifecycle support most resellers can't match.</p>
+    <a class="btn btn--on-dark" href="#">Request a Quote →</a>
+  </div>
+</section>
+
+<!-- ============ TRUSTED / STATS ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Trusted Worldwide</p>
+    <h2 class="h2">Canon Wafer Stepper and KLA CD-SEM specialists.<br><strong>Mature-node manufacturing partner.</strong></h2>
+    <div class="stats">
+      <div class="stat"><div class="n">200+</div><div class="l">Customer sites</div></div>
+      <div class="stat"><div class="n">30+</div><div class="l">Countries served</div></div>
+      <div class="stat"><div class="n">25 yrs</div><div class="l">Of specialist refurbishment</div></div>
+      <div class="ph"></div>
+    </div>
+    <div class="logos"><span>ACME</span><span>ICIRCLE</span><span>EARTH</span><span>TREVA</span><span>OWEN</span></div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ AUDIENCE ROUTER ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Audience Router</p>
+    <h2 class="h2" style="margin-bottom:32px">Where would you like to start?</h2>
+    <div class="grid grid--4">
+      <div class="card"><div class="idx">01</div><h3>I need equipment</h3><p>Browse refurbished Canon steppers and KLA systems ready to ship.</p><span class="more">Browse tools</span></div>
+      <div class="card"><div class="idx">02</div><h3>I need parts</h3><p>A comprehensive spare-parts inventory sourced and validated in-house.</p><span class="more">Find parts</span></div>
+      <div class="card"><div class="idx">03</div><h3>I need on-site service</h3><p>Install, relocation, calibration and preventive maintenance worldwide.</p><span class="more">Book service</span></div>
+      <div class="card"><div class="idx">04</div><h3>I'm evaluating GCE</h3><p>See how we compare with OEMs and independent resellers, side by side.</p><span class="more">See the case</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ THE GCE DIFFERENCE ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">The GCE Difference</p>
+    <h2 class="h2">One partner, from the first custom build to <strong>the support that never stops.</strong></h2>
+    <p class="lead" style="margin:18px 0 4px">A transaction ends when the tool ships. A partnership doesn't. GCE stays accountable for how it performs, for years after.</p>
+    <div class="diff">
+      <div class="card"><div class="ph thumb"></div><h3>Refurbishment depth</h3><p>A full teardown, part-level requalification and rebuild to original OEM specification — not a clean-and-flip.</p><span class="more">See our process</span></div>
+      <div class="card"><div class="ph thumb"></div><h3>Reconfiguration &amp; custom builds</h3><p>Configure a tool to your node, your fab layout and your throughput target before it ever leaves our floor.</p><span class="more">See custom builds</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DARK DEMO BAND ============ -->
+<section class="band">
+  <div class="wrap section band__grid">
+    <div>
+      <p class="eyebrow">On Demo Request</p>
+      <h2 class="h2">See it run<br>before you commit.</h2>
+      <p class="lead">Watch your tool process live wafers on our floor before it ships. Bring your recipe; we'll qualify against it — no surprises after install.</p>
+      <div style="display:flex;gap:12px;margin-top:26px">
+        <a class="btn btn--on-dark" href="#">Request a Quote</a>
+        <a class="btn btn--on-dark btn--ghost" href="#">Schedule a Demo</a>
+      </div>
+    </div>
+    <div class="ph ph--dark"></div>
+  </div>
+</section>
+
+<!-- ============ WHY REFURBISHED / COMPARISON ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Why Refurbished</p>
+    <h2 class="h2" style="max-width:20ch">Buying equipment isn't just about price. <strong>Here's how we compare.</strong></h2>
+    <div class="cmp-scroll">
+      <table class="cmp">
+        <thead><tr><th></th><th>New from OEM</th><th class="hl">GCE refurbished</th><th>Independent reseller</th></tr></thead>
+        <tbody>
+          <tr><td>Lead time</td><td>12–18 months</td><td class="hl">6–12 weeks</td><td>Varies widely</td></tr>
+          <tr><td>Capital cost</td><td>Highest</td><td class="hl">40–70% lower</td><td>Low, unpredictable</td></tr>
+          <tr><td>Requalification</td><td>N/A (new)</td><td class="hl">Full, documented</td><td>Rarely</td></tr>
+          <tr><td>Lifecycle support</td><td>Yes, premium</td><td class="hl">Yes, included</td><td>Seldom</td></tr>
+          <tr><td>Mature-node fit</td><td>Deprioritized</td><td class="hl">Core focus</td><td>Inconsistent</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <a class="btn btn--ghost" href="#" style="margin-top:26px">See full comparison →</a>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ CASE STUDY ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Case Study</p>
+    <h2 class="h2" style="margin-bottom:28px">Proof, not promises.</h2>
+    <div class="quote">
+      <div>
+        <blockquote>"GCE extended the lifecycle of our Canon FPA-3000 line across nine facilities — the refurbished tools hold the same process window as tools still in production."</blockquote>
+        <div class="by"><b>Senior Process Engineer</b> · Automotive semiconductor manufacturer</div>
+      </div>
+      <div class="ph"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ MARKETS WE ENABLE ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Markets We Enable</p>
+    <h2 class="h2" style="margin-bottom:32px">What your equipment enables.</h2>
+    <div class="grid grid--3">
+      <div class="card"><div class="ph thumb" style="height:96px"></div><h3>Automotive &amp; EV</h3><p>Power, sensing and control silicon for electrified drivetrains.</p></div>
+      <div class="card"><div class="ph thumb" style="height:96px"></div><h3>IV infrastructure &amp; data center</h3><p>Power-management and interconnect devices for hyperscale compute.</p></div>
+      <div class="card"><div class="ph thumb" style="height:96px"></div><h3>Industrial &amp; IoT</h3><p>Rugged, long-lifecycle parts for factory and edge deployments.</p></div>
+      <div class="card"><div class="ph thumb" style="height:96px"></div><h3>Silicon photonics</h3><p>Optical-grade patterning for next-generation transceivers.</p></div>
+      <div class="card"><div class="ph thumb" style="height:96px"></div><h3>MEMS &amp; sensors</h3><p>Precision components for automotive, medical and consumer sensing.</p></div>
+      <div class="card"><div class="ph thumb" style="height:96px"></div><h3>Aerospace &amp; defense</h3><p>High-reliability electronics for mission-critical systems.</p></div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ============ GLOBAL REACH ============ -->
+<section class="section">
+  <div class="wrap">
+    <p class="eyebrow">Global Reach</p>
+    <div class="band__grid" style="align-items:center">
+      <div>
+        <h2 class="h2">30+ countries served,<br><strong>and still growing.</strong></h2>
+        <p class="lead" style="margin-top:18px">From our refurbishment floors to your fab, GCE supports installed tools across the Americas, Europe and Asia — with regional field engineers close to every site.</p>
+      </div>
+      <div class="ph" style="min-height:220px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="section" style="background:var(--panel-2);border-top:1px solid var(--line)">
+  <div class="wrap contact">
+    <div>
+      <p class="eyebrow">Get in Touch</p>
+      <h2 class="h2">Have a project?<br><strong>Tell us what you need.</strong></h2>
+      <p class="lead" style="margin-top:16px">Send us your tool list, node and timeline. A GCE specialist will scope it and get back to you within one business day.</p>
+    </div>
+    <form onsubmit="return false">
+      <div class="row2">
+        <div class="field"><label>Full name</label><input type="text" placeholder="Jane Okonkwo"></div>
+        <div class="field"><label>Company</label><input type="text" placeholder="Fab name"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Work email</label><input type="email" placeholder="jane@fab.com"></div>
+        <div class="field"><label>Interest</label>
+          <select><option>Equipment</option><option>Parts</option><option>On-site service</option><option>Evaluating GCE</option></select>
+        </div>
+      </div>
+      <div class="field"><label>What do you need?</label><textarea rows="4" placeholder="Tools, node, quantity, timeline…"></textarea></div>
+      <button class="btn" type="submit">Send request →</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft__grid">
+      <div>
+        <a class="logo" href="#"><span class="mark">G</span> GCE</a>
+        <p style="max-width:26ch;font-size:.84rem">Independent. Focused. Twenty-five years of specialist semiconductor refurbishment.</p>
+      </div>
+      <div><h4>Equipment</h4><ul><li><a href="#">Photolithography</a></li><li><a href="#">Metrology</a></li><li><a href="#">Wafer steppers</a></li><li><a href="#">Spare parts</a></li></ul></div>
+      <div><h4>Services</h4><ul><li><a href="#">Refurbishment</a></li><li><a href="#">Custom builds</a></li><li><a href="#">Install &amp; relocation</a></li><li><a href="#">Field service</a></li></ul></div>
+      <div><h4>Markets</h4><ul><li><a href="#">Automotive &amp; EV</a></li><li><a href="#">Data center</a></li><li><a href="#">Industrial &amp; IoT</a></li><li><a href="#">Aerospace &amp; defense</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Why GCE</a></li><li><a href="#">Global reach</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="ft__bottom"><span>© 2026 GCE Semiconductor. All rights reserved.</span><span>Privacy · Terms</span></div>
+  </div>
+</footer>
+
+</body>
+</html>
